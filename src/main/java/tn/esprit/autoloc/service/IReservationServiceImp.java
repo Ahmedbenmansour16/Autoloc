@@ -7,10 +7,27 @@ import tn.esprit.autoloc.repository.ReservationRepository;
 
 import java.time.LocalDate;
 import java.util.List;
+import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.autoloc.Dto.ReservationResponseDto;
+import tn.esprit.autoloc.mapper.ReservationMapper;
 @Service
 @AllArgsConstructor
 public class IReservationServiceImp implements IReservationService{
     private final ReservationRepository reservationRepository;
+    private final ReservationMapper reservationMapper;
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ReservationResponseDto> consulterReservations() {
+        return reservationMapper.toResponseDtoList(reservationRepository.findAll());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ReservationResponseDto> consulterReservationsClient(Long idClient) {
+        return reservationMapper.toResponseDtoList(
+                reservationRepository.getReservationsByClient(idClient));
+    }
     @Override
     public Reservation ajouterReservation(Reservation reservation) {
         return reservationRepository.save(reservation);
